@@ -308,6 +308,31 @@ export default function SettingsScreen() {
           </View>
         )}
 
+        {/* Notification Testing - Only show when dev mode is enabled */}
+        {isDevModeEnabled && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Notification Testing</Text>
+            
+            <TouchableOpacity 
+              style={styles.menuItem}
+              onPress={() => navigation.navigate('ForegroundServiceTest' as never)}
+            >
+              <Ionicons name="notifications-circle-outline" size={24} color="#FF6B35" />
+              <Text style={styles.menuItemText}>Foreground Service Test</Text>
+              <Ionicons name="chevron-forward" size={20} color="#6c757d" />
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={styles.menuItem}
+              onPress={() => navigation.navigate('NotificationTest' as never)}
+            >
+              <Ionicons name="notifications-outline" size={24} color="#28a745" />
+              <Text style={styles.menuItemText}>Push Notification Test</Text>
+              <Ionicons name="chevron-forward" size={20} color="#6c757d" />
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* About & Help */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>About & Help</Text>

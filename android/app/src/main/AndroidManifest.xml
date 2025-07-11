@@ -12,6 +12,8 @@
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
   <uses-permission android:name="com.sec.android.provider.badge.permission.READ"/>
   <uses-permission android:name="com.sec.android.provider.badge.permission.WRITE"/>
   <uses-permission android:name="com.htc.launcher.permission.READ_SETTINGS"/>
@@ -58,5 +60,23 @@
         <action android:name="com.anonymous.snack4296b9d7581c4ad8b4d651da4fa902b4.NOTIFICATION_RECEIVED"/>
       </intent-filter>
     </receiver>
+    
+    <service 
+      android:name="app.notifee.core.ForegroundService" 
+      android:foregroundServiceType="specialUse"
+      tools:replace="android:foregroundServiceType"
+    >
+      <property 
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Push notification service for real-time updates and background processing"
+      />
+    </service>
+    
+    <service 
+      android:name=".NotificationForegroundService" 
+      android:foregroundServiceType="specialUse"
+      android:enabled="true"
+      android:exported="false"
+    />
   </application>
 </manifest>

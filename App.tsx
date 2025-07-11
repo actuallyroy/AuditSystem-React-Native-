@@ -2,7 +2,7 @@ import React from 'react';
 import 'react-native-reanimated';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { StyleSheet, View, ActivityIndicator } from 'react-native';
+import { StyleSheet, View, ActivityIndicator, AppState } from 'react-native';
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { Toaster } from 'sonner-native';
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
@@ -10,6 +10,7 @@ import { NotificationProvider } from "./contexts/NotificationContext";
 import { OfflineProvider } from "./contexts/OfflineContext";
 import { DevModeProvider } from "./contexts/DevModeContext";
 import { backgroundSyncService } from "./services/BackgroundSyncService";
+import ForegroundNotificationService from "./services/ForegroundNotificationService";
 import OfflineIndicator from "./components/OfflineIndicator";
 import DevModeIndicator from "./components/DevModeIndicator";
 import TokenValidationScreen from "./components/TokenValidationScreen";
@@ -33,6 +34,7 @@ import SettingsScreen from "./screens/SettingsScreen";
 import LocalStorageViewerScreen from "./screens/LocalStorageViewerScreen";
 import NetworkStatusScreen from "./screens/NetworkStatusScreen";
 import AppStateMonitorScreen from "./screens/AppStateMonitorScreen";
+import ForegroundServiceTestScreen from "./screens/ForegroundServiceTestScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -70,12 +72,33 @@ function MainStack(): JSX.Element {
       <Stack.Screen name="LocalStorageViewer" component={LocalStorageViewerScreen} />
       <Stack.Screen name="NetworkStatus" component={NetworkStatusScreen} />
       <Stack.Screen name="AppStateMonitor" component={AppStateMonitorScreen} />
+      <Stack.Screen name="ForegroundServiceTest" component={ForegroundServiceTestScreen} />
     </Stack.Navigator>
   );
 }
 
 function RootNavigator(): JSX.Element {
   const { isAuthenticated, loading, tokenValidating } = useAuth();
+
+  // Initialize foreground notification service
+  React.useEffect(() => {
+    const initializeForegroundService = async () => {
+      try {
+        await ForegroundNotificationService.initialize();
+        // Set up notification listeners
+        const unsubscribe = ForegroundNotificationService.setupNotificationListeners();
+        
+        return () => {
+          unsubscribe();
+          ForegroundNotificationService.cleanup();
+        };
+      } catch (error) {
+        console.error('Failed to initialize foreground notification service:', error);
+      }
+    };
+
+    initializeForegroundService();
+  }, []);
 
   // Start background sync service when authenticated
   React.useEffect(() => {
@@ -110,21 +133,23 @@ function RootNavigator(): JSX.Element {
 
 export default function App(): JSX.Element {
   return (
-    <SafeAreaProvider style={styles.container}>
-      <AuthProvider>
-        <NotificationProvider>
-          <OfflineProvider>
-            <DevModeProvider>
-              <Toaster />
-              <NavigationContainer>
-                <RootNavigator />
-              </NavigationContainer>
-              <OfflineIndicator />
-              <DevModeIndicator />
-            </DevModeProvider>
-          </OfflineProvider>
-        </NotificationProvider>
-      </AuthProvider>
+    <SafeAreaProvider>
+      <View style={styles.container}>
+        <AuthProvider>
+          <NotificationProvider>
+            <OfflineProvider>
+              <DevModeProvider>
+                <Toaster />
+                <NavigationContainer>
+                  <RootNavigator />
+                </NavigationContainer>
+                <OfflineIndicator />
+                <DevModeIndicator />
+              </DevModeProvider>
+            </OfflineProvider>
+          </NotificationProvider>
+        </AuthProvider>
+      </View>
     </SafeAreaProvider>
   );
 }

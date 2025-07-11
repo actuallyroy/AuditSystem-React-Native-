@@ -1,7 +1,8 @@
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { Platform, AppState } from 'react-native';
 import { debugLogger } from '../utils/DebugLogger';
 import BadgeService from './BadgeService';
+import ForegroundNotificationService from './ForegroundNotificationService';
 
 const logger = debugLogger;
 
@@ -104,6 +105,9 @@ class PushNotificationService {
       this.badgeCount++;
       await this.updateBadgeCount(this.badgeCount);
 
+      // Always use regular expo notifications for now to ensure they work
+      // We can add foreground service logic later once basic notifications are working
+      
       // Determine channel based on priority
       let channelId = 'default';
       if (notificationData.priority === 'high') {
